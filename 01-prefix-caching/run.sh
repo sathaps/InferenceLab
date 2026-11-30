@@ -11,7 +11,7 @@ for f in workloads/*.jsonl; do
   for c in 1 8; do
     tag="${MODE}_${name}_c${c}"
     curl -s localhost:8000/metrics | grep prefix_cache > "metrics/${tag}_before.txt" || true
-    aiperf profile --model "$MODEL" --endpoint-type chat --streaming --url localhost:8000 \
+    aiperf profile --model "$MODEL" --endpoint-type chat --streaming --url localhost:8000 --tokenizer "$MODEL" \
       --input-file "$f" --custom-dataset-type mooncake_trace \
       --concurrency "$c" --warmup-request-count 2 \
       --artifact-dir "results/${tag}"
