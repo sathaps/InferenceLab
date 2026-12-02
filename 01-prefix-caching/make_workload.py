@@ -29,7 +29,10 @@ def catalog_text(tok, target_tokens, seed):
             f"ships in {rnd.randint(1, 9)} days, return window {rnd.choice([14, 30, 60])} days."
         )
         if n % 20 == 0 and len(tok.encode("\n".join(lines))) >= target_tokens:
-            return "\n".join(lines)
+            break
+    # trim to the exact length
+    ids = tok.encode("\n".join(lines), add_special_tokens=False)[:target_tokens]
+    return tok.decode(ids)
 
 def main():
     ap = argparse.ArgumentParser()
