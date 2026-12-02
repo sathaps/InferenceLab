@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 rows = []
-for exp in Path("results").glob("*/**/profile_export_aiperf.json"):
+for exp in Path("results").glob("*/profile_export_aiperf.json"):
     tag = exp.relative_to("results").parts[0]          # e.g. on_shared_4000_c8
     m = re.match(r"(on|off)_(shared|unique)_(\d+)_c(\d+)", tag)
     if not m:
