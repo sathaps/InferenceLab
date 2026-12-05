@@ -3,6 +3,12 @@
 Question: how much sooner does the first token arrive when many requests share the same long
 prompt and the server keeps that prompt's KV cache instead of recomputing it?
 
+## One command
+
+```bash
+./reproduce.sh
+```
+
 ## Steps (one GPU with 48 GB or more)
 
 ```bash
@@ -23,3 +29,4 @@ python plot.py                          # ttft_prefix_caching.png
 - The `unique_*` workloads give every request its own prefix of the same length, as a control:
   caching should not help there.
 - `metrics/` keeps vLLM's prefix-cache counters before and after each run, to confirm the hits.
+- `results/` keeps the measured numbers from the run used in the article.
