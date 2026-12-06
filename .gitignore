@@ -1,4 +1,8 @@
 __pycache__/
-workloads/
-results/
-metrics/
+*/results/
+*/logs/
+*/quality/
+*/*.csv
+env.txt
+session.log
+hosted.log

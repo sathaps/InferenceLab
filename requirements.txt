@@ -1,0 +1,7 @@
+aiperf==0.14.0
+lm_eval[api]
+pandas
+numpy
+matplotlib
+fastapi
+uvicorn
