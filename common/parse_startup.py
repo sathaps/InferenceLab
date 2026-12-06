@@ -15,7 +15,7 @@ PATTERNS = {
     "kv_cache_tokens": r"GPU KV cache size: ([\d,]+) tokens",
     "kv_cache_gib": r"Available KV cache memory: ([\d.]+) ?GiB",
     "max_concurrency_x": r"Maximum concurrency for [\d,]+ tokens per request: ([\d.]+)x",
-    "compile_s": r"torch\.compile takes ([\d.]+) ?s in total",
+    "compile_s": r"torch\.compile (?:takes|took) ([\d.]+) ?s in total",
     "graph_capture_s": r"Graph capturing finished in ([\d.]+) secs?",
     "startup_s": r"init engine \(profile, create kv cache, warmup model\) took ([\d.]+) seconds",
     "vllm_version": r"vLLM API server version ([\w.+-]+)",
