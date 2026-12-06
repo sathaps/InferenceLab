@@ -1,8 +1,11 @@
 __pycache__/
-*/results/
+workloads/
+metrics/
+results/
 */logs/
 */quality/
 */*.csv
+!01-prefix-caching/*.csv
 env.txt
 session.log
 hosted.log
