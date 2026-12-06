@@ -2,24 +2,28 @@
 # Post 5: time to first token and time between tokens, and how one scheduler setting trades them.
 # Traffic mixes two kinds of request at a fixed arrival rate (random arrivals, Poisson):
 #   chat: 1,000 input tokens, 400 output tokens (80% of requests)
-#   long: 8,000 input tokens (a document or a long context), 64 output tokens (20%)
+#   long: 30,000 input tokens (a long document or context), 64 output tokens (20%)
 # The setting under test is vLLM's token budget per scheduler step (--max-num-batched-tokens).
 # Long prompts are split into chunks that fit the budget, so a small budget protects the time
 # between tokens of running chats and a large one gets long prompts to their first token sooner.
-# A chat-only run at the same rate is the baseline.
+# A chat-only run at the same rate is the baseline. Before each measured run, a discarded warm-up
+# run with the same traffic lets vLLM finish compiling kernels for the new batch shapes.
 # Usage: ./run.sh            (about 30 minutes on one H100 80 GB)
 set -euo pipefail
 cd "$(dirname "$0")"; source ../common/lib.sh
 MODEL=${MODEL:-Qwen/Qwen3-8B}
 DUR=${DUR:-120}
-RATES=${RATES:-"3 8"}                       # requests per second
-BUDGETS=${BUDGETS:-"512 2048 8192 16384"}   # tokens per scheduler step
-MIX="1000,400:80;8000,64:20"
-mkdir -p results logs
+RATES=${RATES:-"2 4"}                       # requests per second
+BUDGETS=${BUDGETS:-"512 2048 8192 32768"}   # tokens per scheduler step
+MIX="1000,400:80;30000,64:20"
+mkdir -p results logs warmup
 
 for b in $BUDGETS; do
-  SERVE_LOG="logs/budget${b}_server.log" serve "$MODEL" --max-model-len 16384 --max-num-batched-tokens "$b"
+  SERVE_LOG="logs/budget${b}_server.log" serve "$MODEL" --max-model-len 32768 --max-num-batched-tokens "$b"
   for r in $RATES; do
+    log "warm-up, budget $b, rate $r"
+    bench "warmup/mixed_budget${b}_rate${r}" "$MODEL" --seq-dist "$MIX" --request-rate "$r" --concurrency 256 \
+      --request-count 60
     d="results/mixed_budget${b}_rate${r}"
     write_meta "$d" model="$MODEL" traffic=mixed budget="$b" rate="$r"
     log "budget $b, rate $r"

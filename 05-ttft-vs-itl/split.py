@@ -9,7 +9,7 @@ import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 
-LONG_FROM = 4000   # input tokens; the mix uses 1,000 and 8,000
+LONG_FROM = 4000   # input tokens; the mix uses 1,000 and 30,000
 
 rows = []
 for run in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "results").glob("*/profile_export.jsonl")):

@@ -30,7 +30,7 @@ for model in $MODELS; do
   done
   gpu_log_stop
   log "$label GSM8K"
-  lm_eval --model local-completions --tasks gsm8k --num_fewshot 5 --batch_size 1 \
+  HF_HOME="$HOME/hf_eval" lm_eval --model local-completions --tasks gsm8k --num_fewshot 5 --batch_size 1 \
     --model_args "model=$model,base_url=http://localhost:$PORT/v1/completions,num_concurrent=64,max_retries=3,tokenized_requests=False,tokenizer_backend=None" \
     ${GSM_LIMIT:+--limit "$GSM_LIMIT"} --output_path "quality/$label" > "logs/${label}_gsm8k.txt" 2>&1 \
     || { echo "lm_eval failed for $label:"; tail -20 "logs/${label}_gsm8k.txt"; }
