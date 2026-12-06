@@ -18,7 +18,7 @@ mkdir -p results logs quality
 for model in $MODELS; do
   label=$(basename "$model")
   extra=(--max-model-len 16384)
-  [[ "$model" == *3.8-27B* ]] && extra+=(--limit-mm-per-prompt '{"image": 0, "video": 0}')
+  [[ "$model" == *3.8-27B* ]] && extra+=(--limit-mm-per-prompt '{"image": 0, "video": 0}' --max-num-seqs 256)
   SERVE_LOG="logs/${label}_server.log" serve "$model" "${extra[@]}"
   gpu_log_start "logs/${label}_gpu.csv"
   for c in $LEVELS; do

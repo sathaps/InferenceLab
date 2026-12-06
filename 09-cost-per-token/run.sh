@@ -11,7 +11,7 @@ DUR=${DUR:-90}
 LEVELS=${LEVELS:-"1 4 16 32 64 128"}
 mkdir -p results logs
 
-SERVE_LOG="logs/server.log" serve "$MODEL" --max-model-len 16384 --limit-mm-per-prompt '{"image": 0, "video": 0}'
+SERVE_LOG="logs/server.log" serve "$MODEL" --max-model-len 16384 --limit-mm-per-prompt '{"image": 0, "video": 0}' --max-num-seqs 256
 gpu_log_start "logs/gpu.csv"
 for c in $LEVELS; do
   d="results/self_c${c}"

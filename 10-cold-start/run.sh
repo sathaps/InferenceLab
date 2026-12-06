@@ -31,7 +31,7 @@ start_once() {   # start_once MODEL LABEL COMPILE_DIR [extra vLLM args...]
   local model=$1 label=$2 cdir=$3; shift 3
   local name; name=$(basename "$model")
   local extra=(--max-model-len 16384)
-  [[ "$model" == *3.8-27B* ]] && extra+=(--limit-mm-per-prompt '{"image": 0, "video": 0}')
+  [[ "$model" == *3.8-27B* ]] && extra+=(--limit-mm-per-prompt '{"image": 0, "video": 0}' --max-num-seqs 256)
   log "$name: $label"
   local t0 t1; t0=$(date +%s.%N)
   VLLM_CACHE_DIR=$cdir SERVE_LOG="logs/${name}_${label}_server.log" serve "$model" "${extra[@]}" "$@"

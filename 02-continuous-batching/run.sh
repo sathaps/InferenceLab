@@ -3,6 +3,8 @@
 # Closed-loop concurrency sweep (a new request starts each time one finishes) on two model sizes,
 # plus one run of the 8B model with vLLM's limit on running requests lowered to 32 (--max-num-seqs),
 # which makes the extra requests wait in a queue.
+# The 27B model runs at most 256 requests at once: it is a hybrid model, and each running request
+# needs its own fixed-size state block for the linear-attention layers (325 fit on an H100).
 # Each request: 2,000 input tokens and 512 output tokens, each prompt different (no shared prefix).
 # Usage: ./run.sh            (about 50 minutes on one H100 80 GB)
 set -euo pipefail
@@ -25,7 +27,7 @@ sweep() {   # sweep LABEL MODEL MAX_NUM_SEQS LEVELS
   done
 }
 
-for spec in "8b|$SMALL|1024" "8b_seqs32|$SMALL|32" "27b|$LARGE|1024"; do
+for spec in "8b|$SMALL|1024" "8b_seqs32|$SMALL|32" "27b|$LARGE|256"; do
   IFS='|' read -r label model seqs <<< "$spec"
   levels=$LEVELS; [ "$label" = "8b_seqs32" ] && levels="16 64 128 256"
   extra=(--max-model-len 16384 --max-num-seqs "$seqs")
