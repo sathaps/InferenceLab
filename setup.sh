@@ -7,7 +7,10 @@ cd "$(dirname "$0")"
 VLLM_IMAGE=${VLLM_IMAGE:-vllm/vllm-openai:v0.34.0}
 echo "$VLLM_IMAGE" > "$HOME/.inferencelab_image"
 
-python3 -m venv --system-site-packages "$HOME/venv"
+python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' \
+  || { echo "AIPerf needs Python 3.11 or newer; use the Lambda Stack 24.04 image"; exit 1; }
+python3 -m venv --system-site-packages "$HOME/venv" 2> /dev/null \
+  || { sudo apt-get install -y -q python3-venv > /dev/null && python3 -m venv --system-site-packages "$HOME/venv"; }
 "$HOME/venv/bin/pip" install -q --upgrade pip
 "$HOME/venv/bin/pip" install -q -r requirements.txt
 
