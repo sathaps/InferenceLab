@@ -39,10 +39,13 @@ wait_ready() {
   until curl -sf "localhost:$PORT/v1/models" > /dev/null; do
     sleep 1; t=$((t + 1))
     if [ -z "${DRY_RUN:-}" ] && ! docker ps -q -f name=vllm | grep -q .; then
-      echo "vLLM stopped while starting; last lines of its log:"; docker logs vllm 2>&1 | tail -30; return 1
+      echo "vLLM stopped while starting. Error lines from its log:"
+      docker logs vllm 2>&1 | grep -iE "error|exception|not supported|out of memory" | grep -v "^ *File " | tail -15
+      return 1
     fi
-    [ $t -gt 1800 ] && { echo "vLLM did not start within 30 minutes"; return 1; }
+    if [ $t -gt 1800 ]; then echo "vLLM did not start within 30 minutes"; return 1; fi
   done
+  return 0
 }
 
 stop_server() {
